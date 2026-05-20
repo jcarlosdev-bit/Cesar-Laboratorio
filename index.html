@@ -1,0 +1,1410 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CSAI Lab · Centro de Soluciones Analíticas Integrales</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;800;900&family=Rajdhani:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+
+  <style>
+    /* ─── RESET & VARIABLES ─────────────────────────────────────────────── */
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg-deep:    #030810;
+      --bg-panel:   #060f1e;
+      --bg-card:    rgba(6, 20, 42, 0.72);
+      --cyan:       #00e5ff;
+      --cyan-dim:   rgba(0, 229, 255, 0.18);
+      --green:      #00ff88;
+      --green-dim:  rgba(0, 255, 136, 0.15);
+      --orange:     #ff7c2a;
+      --orange-dim: rgba(255, 124, 42, 0.15);
+      --purple:     #a855f7;
+      --text-hi:    #e8f4ff;
+      --text-mid:   #7ea8cc;
+      --text-lo:    #3a5a7a;
+      --border:     rgba(0, 229, 255, 0.12);
+      --border-hot: rgba(0, 229, 255, 0.45);
+      --glass-blur: blur(18px);
+      --radius-lg:  18px;
+      --radius-md:  10px;
+      --font-head:  'Orbitron', sans-serif;
+      --font-body:  'Rajdhani', sans-serif;
+      --font-mono:  'JetBrains Mono', monospace;
+    }
+
+    html { scroll-behavior: smooth; font-size: 16px; }
+
+    body {
+      background: var(--bg-deep);
+      color: var(--text-hi);
+      font-family: var(--font-body);
+      font-size: 1.05rem;
+      line-height: 1.65;
+      overflow-x: hidden;
+    }
+
+    /* ─── SCROLLBAR ─────────────────────────────────────────────────────── */
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-track { background: var(--bg-deep); }
+    ::-webkit-scrollbar-thumb { background: var(--cyan-dim); border-radius: 99px; }
+
+    /* ─── GLOBAL UTILITIES ──────────────────────────────────────────────── */
+    .neon-text-cyan  { color: var(--cyan); text-shadow: 0 0 18px rgba(0,229,255,.55); }
+    .neon-text-green { color: var(--green); text-shadow: 0 0 18px rgba(0,255,136,.45); }
+    .neon-text-orange{ color: var(--orange); text-shadow: 0 0 18px rgba(255,124,42,.45); }
+
+    .section { padding: 7rem 2rem; position: relative; }
+    .container { max-width: 1240px; margin: 0 auto; }
+
+    .section-tag {
+      font-family: var(--font-mono);
+      font-size: .72rem;
+      letter-spacing: .22em;
+      text-transform: uppercase;
+      color: var(--cyan);
+      opacity: .75;
+      margin-bottom: .55rem;
+    }
+    .section-title {
+      font-family: var(--font-head);
+      font-size: clamp(1.5rem, 3.5vw, 2.6rem);
+      font-weight: 700;
+      line-height: 1.15;
+      color: var(--text-hi);
+      margin-bottom: 1.1rem;
+    }
+    .section-subtitle {
+      font-size: 1.05rem;
+      color: var(--text-mid);
+      max-width: 560px;
+    }
+
+    /* ─── NAV ───────────────────────────────────────────────────────────── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 999;
+      padding: 0 2rem;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(3, 8, 16, 0.82);
+      backdrop-filter: var(--glass-blur);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-logo {
+      font-family: var(--font-head);
+      font-size: .9rem;
+      font-weight: 800;
+      letter-spacing: .12em;
+      color: var(--cyan);
+      text-shadow: 0 0 14px rgba(0,229,255,.5);
+      text-decoration: none;
+    }
+    .nav-logo span { color: var(--text-mid); font-weight: 400; }
+    .nav-links { display: flex; gap: 2rem; list-style: none; }
+    .nav-links a {
+      font-family: var(--font-mono);
+      font-size: .72rem;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+      color: var(--text-mid);
+      text-decoration: none;
+      transition: color .25s;
+      position: relative;
+    }
+    .nav-links a::after {
+      content: '';
+      position: absolute;
+      bottom: -4px; left: 0; right: 0;
+      height: 1px;
+      background: var(--cyan);
+      transform: scaleX(0);
+      transition: transform .25s;
+    }
+    .nav-links a:hover { color: var(--cyan); }
+    .nav-links a:hover::after { transform: scaleX(1); }
+    .nav-cta {
+      font-family: var(--font-mono);
+      font-size: .7rem;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      border: 1px solid var(--cyan);
+      color: var(--cyan);
+      background: transparent;
+      padding: .45rem 1.2rem;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: background .25s, box-shadow .25s;
+    }
+    .nav-cta:hover {
+      background: var(--cyan-dim);
+      box-shadow: 0 0 18px rgba(0,229,255,.3);
+    }
+    .nav-mobile-toggle { display: none; font-size: 1.3rem; color: var(--cyan); cursor: pointer; background: none; border: none; }
+
+    /* ─── HERO ──────────────────────────────────────────────────────────── */
+    #hero {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      padding-top: 64px;
+      position: relative;
+      overflow: hidden;
+    }
+    #molecular-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%; height: 100%;
+      opacity: .55;
+    }
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      max-width: 860px;
+    }
+    .hero-eyebrow {
+      font-family: var(--font-mono);
+      font-size: .72rem;
+      letter-spacing: .3em;
+      text-transform: uppercase;
+      color: var(--green);
+      text-shadow: 0 0 12px rgba(0,255,136,.5);
+      margin-bottom: 1.2rem;
+      display: flex;
+      align-items: center;
+      gap: .7rem;
+    }
+    .hero-eyebrow::before {
+      content: '';
+      display: inline-block;
+      width: 32px; height: 1px;
+      background: var(--green);
+      box-shadow: 0 0 8px var(--green);
+    }
+    .hero-title {
+      font-family: var(--font-head);
+      font-size: clamp(2rem, 5.5vw, 4.2rem);
+      font-weight: 900;
+      line-height: 1.05;
+      letter-spacing: .02em;
+      margin-bottom: 1.5rem;
+    }
+    .hero-title .accent {
+      display: block;
+      background: linear-gradient(90deg, var(--cyan) 0%, var(--green) 60%, var(--orange) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      filter: drop-shadow(0 0 18px rgba(0,229,255,.35));
+    }
+    .hero-desc {
+      font-size: 1.15rem;
+      color: var(--text-mid);
+      max-width: 560px;
+      margin-bottom: 2.4rem;
+      line-height: 1.7;
+    }
+    .hero-actions { display: flex; gap: 1rem; flex-wrap: wrap; }
+    .btn-primary {
+      font-family: var(--font-mono);
+      font-size: .75rem;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      background: linear-gradient(135deg, var(--cyan) 0%, #0099bb 100%);
+      color: #000;
+      border: none;
+      padding: .85rem 2.2rem;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      font-weight: 600;
+      transition: transform .2s, box-shadow .2s;
+      text-decoration: none;
+      display: inline-flex; align-items: center; gap: .5rem;
+    }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(0,229,255,.38); }
+    .btn-secondary {
+      font-family: var(--font-mono);
+      font-size: .75rem;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      background: transparent;
+      color: var(--text-hi);
+      border: 1px solid var(--border-hot);
+      padding: .85rem 2.2rem;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      transition: background .2s, color .2s;
+      text-decoration: none;
+      display: inline-flex; align-items: center; gap: .5rem;
+    }
+    .btn-secondary:hover { background: rgba(0,229,255,.08); color: var(--cyan); }
+    .hero-stats {
+      display: flex;
+      gap: 2.5rem;
+      margin-top: 3.5rem;
+      flex-wrap: wrap;
+    }
+    .stat-item { display: flex; flex-direction: column; gap: .2rem; }
+    .stat-val {
+      font-family: var(--font-head);
+      font-size: 1.85rem;
+      font-weight: 700;
+      color: var(--cyan);
+      text-shadow: 0 0 14px rgba(0,229,255,.45);
+    }
+    .stat-label {
+      font-size: .78rem;
+      font-family: var(--font-mono);
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--text-lo);
+    }
+    .stat-divider { width: 1px; background: var(--border); align-self: stretch; }
+
+    /* Scroll indicator */
+    .scroll-hint {
+      position: absolute;
+      bottom: 2.5rem; left: 50%;
+      transform: translateX(-50%);
+      display: flex; flex-direction: column; align-items: center; gap: .4rem;
+      font-family: var(--font-mono);
+      font-size: .6rem;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+      color: var(--text-lo);
+      z-index: 2;
+      animation: floatY 2.4s ease-in-out infinite;
+    }
+    .scroll-hint::after {
+      content: '';
+      width: 1px; height: 38px;
+      background: linear-gradient(to bottom, var(--cyan), transparent);
+    }
+    @keyframes floatY { 0%,100%{transform:translateX(-50%) translateY(0)} 50%{transform:translateX(-50%) translateY(8px)} }
+
+    /* ─── CAPABILITIES ──────────────────────────────────────────────────── */
+    #capacidades {
+      background: linear-gradient(180deg, var(--bg-deep) 0%, #040d1c 50%, var(--bg-deep) 100%);
+    }
+    .capabilities-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+      gap: 1.6rem;
+      margin-top: 3.5rem;
+    }
+    .cap-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 2rem 1.8rem;
+      backdrop-filter: var(--glass-blur);
+      cursor: pointer;
+      transition: transform .3s, border-color .3s, box-shadow .3s;
+      position: relative;
+      overflow: hidden;
+    }
+    .cap-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--card-color), transparent);
+      opacity: 0;
+      transition: opacity .3s;
+    }
+    .cap-card:hover { transform: translateY(-6px); border-color: var(--card-color); box-shadow: 0 16px 40px rgba(0,0,0,.5), 0 0 30px var(--card-glow); }
+    .cap-card:hover::before { opacity: 1; }
+
+    .cap-card[data-color="cyan"]   { --card-color: var(--cyan);   --card-glow: rgba(0,229,255,.15); }
+    .cap-card[data-color="green"]  { --card-color: var(--green);  --card-glow: rgba(0,255,136,.12); }
+    .cap-card[data-color="orange"] { --card-color: var(--orange); --card-glow: rgba(255,124,42,.12); }
+    .cap-card[data-color="purple"] { --card-color: var(--purple); --card-glow: rgba(168,85,247,.12); }
+
+    .cap-icon-wrap {
+      width: 52px; height: 52px;
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.4rem;
+      margin-bottom: 1.3rem;
+      background: var(--card-color);
+      color: #000;
+      box-shadow: 0 0 22px var(--card-glow);
+      transition: transform .3s;
+    }
+    .cap-card:hover .cap-icon-wrap { transform: scale(1.1) rotate(-4deg); }
+    .cap-title {
+      font-family: var(--font-head);
+      font-size: 1rem;
+      font-weight: 600;
+      letter-spacing: .05em;
+      color: var(--text-hi);
+      margin-bottom: .55rem;
+    }
+    .cap-desc { font-size: .9rem; color: var(--text-mid); margin-bottom: 1.3rem; line-height: 1.6; }
+    .cap-viz { width: 100%; height: 72px; }
+
+    /* Chromatography bars */
+    .chroma-bars { display: flex; align-items: flex-end; gap: 5px; height: 70px; padding-top: 8px; }
+    .chroma-bar {
+      flex: 1;
+      border-radius: 3px 3px 0 0;
+      background: linear-gradient(to top, var(--cyan), rgba(0,229,255,.3));
+      box-shadow: 0 0 8px rgba(0,229,255,.35);
+      transition: height .4s ease;
+    }
+    .cap-card:hover .chroma-bar { animation: pulse-bar .6s ease-in-out infinite alternate; }
+    @keyframes pulse-bar {
+      from { filter: brightness(1); }
+      to   { filter: brightness(1.5) drop-shadow(0 0 6px var(--cyan)); }
+    }
+
+    /* Petri plate */
+    .petri-wrap {
+      display: flex; align-items: center; justify-content: center;
+      height: 70px;
+    }
+    .petri-plate {
+      width: 64px; height: 64px;
+      border-radius: 50%;
+      border: 2px solid var(--purple);
+      box-shadow: 0 0 12px rgba(168,85,247,.3);
+      position: relative;
+      overflow: hidden;
+      background: rgba(168,85,247,.06);
+    }
+    .colony {
+      position: absolute;
+      border-radius: 50%;
+      background: var(--purple);
+      opacity: .7;
+      transition: transform .3s;
+    }
+    .cap-card:hover .colony { animation: colony-grow .7s ease forwards; }
+    @keyframes colony-grow { to { transform: scale(1.25); opacity: 1; } }
+
+    /* Balance icon physico */
+    .phys-wrap {
+      display: flex; align-items: center; justify-content: center;
+      height: 70px; gap: 1rem;
+    }
+    .flask-svg { width: 38px; }
+
+    /* ─── SEPARATOR ─────────────────────────────────────────────────────── */
+    .divider-line {
+      width: 100%; height: 1px;
+      background: linear-gradient(90deg, transparent, var(--cyan-dim), var(--green-dim), transparent);
+    }
+
+    /* ─── PROJECT PANEL ─────────────────────────────────────────────────── */
+    #panel { background: var(--bg-panel); }
+
+    .panel-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+      margin-top: 3rem;
+    }
+    @media (max-width: 820px) { .panel-grid { grid-template-columns: 1fr; } }
+
+    .glass-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.8rem;
+      backdrop-filter: var(--glass-blur);
+    }
+    .box-title {
+      font-family: var(--font-head);
+      font-size: .85rem;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--cyan);
+      margin-bottom: 1.2rem;
+      display: flex; align-items: center; gap: .6rem;
+    }
+    .box-title i { opacity: .7; }
+
+    /* Search */
+    .search-wrap {
+      display: flex;
+      gap: .7rem;
+      margin-bottom: 1rem;
+    }
+    .search-input {
+      flex: 1;
+      background: rgba(0,229,255,.04);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: .65rem 1rem;
+      font-family: var(--font-mono);
+      font-size: .8rem;
+      color: var(--text-hi);
+      outline: none;
+      transition: border-color .25s, box-shadow .25s;
+    }
+    .search-input::placeholder { color: var(--text-lo); }
+    .search-input:focus { border-color: var(--cyan); box-shadow: 0 0 12px rgba(0,229,255,.15); }
+    .search-btn {
+      background: var(--cyan-dim);
+      border: 1px solid var(--border-hot);
+      border-radius: var(--radius-md);
+      padding: .65rem 1.1rem;
+      color: var(--cyan);
+      cursor: pointer;
+      font-size: .95rem;
+      transition: background .2s;
+    }
+    .search-btn:hover { background: rgba(0,229,255,.25); }
+    .method-results { display: flex; flex-direction: column; gap: .5rem; min-height: 120px; }
+    .method-item {
+      background: rgba(0,229,255,.04);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: .65rem 1rem;
+      display: flex; align-items: center; gap: .8rem;
+      font-family: var(--font-mono);
+      font-size: .76rem;
+      color: var(--text-mid);
+      transition: border-color .2s, background .2s;
+      cursor: default;
+      animation: slideIn .25s ease;
+    }
+    .method-item:hover { border-color: var(--cyan); background: var(--cyan-dim); color: var(--cyan); }
+    .method-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--cyan); flex-shrink: 0; }
+    .method-tag {
+      margin-left: auto;
+      font-size: .65rem;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      padding: .18rem .55rem;
+      border-radius: 99px;
+      background: var(--cyan-dim);
+      color: var(--cyan);
+    }
+    .no-results {
+      font-family: var(--font-mono);
+      font-size: .76rem;
+      color: var(--text-lo);
+      padding: 1.2rem 0;
+      text-align: center;
+    }
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateX(-8px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+
+    /* Sample tracker */
+    .sample-list { display: flex; flex-direction: column; gap: .6rem; }
+    .sample-item {
+      background: rgba(255,255,255,.025);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: .7rem 1rem;
+      display: flex; align-items: center; gap: .8rem;
+      transition: border-color .25s;
+    }
+    .sample-item:hover { border-color: rgba(255,255,255,.1); }
+    .sample-id {
+      font-family: var(--font-mono);
+      font-size: .72rem;
+      color: var(--text-lo);
+      min-width: 90px;
+    }
+    .sample-name { flex: 1; font-size: .88rem; color: var(--text-hi); font-weight: 500; }
+    .status-badge {
+      font-family: var(--font-mono);
+      font-size: .62rem;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      padding: .22rem .7rem;
+      border-radius: 99px;
+      cursor: pointer;
+      transition: all .22s;
+      white-space: nowrap;
+      user-select: none;
+    }
+    .status-pending  { background: rgba(255,124,42,.12); color: var(--orange); border: 1px solid rgba(255,124,42,.3); }
+    .status-progress { background: rgba(0,229,255,.1);   color: var(--cyan);   border: 1px solid rgba(0,229,255,.3); }
+    .status-done     { background: rgba(0,255,136,.1);   color: var(--green);  border: 1px solid rgba(0,255,136,.3); }
+    .status-badge:hover { filter: brightness(1.3); transform: scale(1.05); }
+
+    /* ─── SPECS SECTION ─────────────────────────────────────────────────── */
+    #specs {
+      background: linear-gradient(180deg, var(--bg-deep) 0%, #040c1a 100%);
+      overflow: hidden;
+    }
+    .specs-inner {
+      display: grid;
+      grid-template-columns: 1fr 1.1fr;
+      gap: 4rem;
+      align-items: center;
+    }
+    @media (max-width: 860px) { .specs-inner { grid-template-columns: 1fr; } }
+    .spec-list { margin-top: 2rem; display: flex; flex-direction: column; gap: 1.2rem; }
+    .spec-row {
+      display: flex; align-items: center; gap: 1rem;
+      padding: .8rem 1rem;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      backdrop-filter: var(--glass-blur);
+      transition: border-color .25s;
+    }
+    .spec-row:hover { border-color: var(--border-hot); }
+    .spec-icon { width: 36px; height: 36px; border-radius: 8px; background: var(--cyan-dim); display: flex; align-items: center; justify-content: center; color: var(--cyan); font-size: .95rem; flex-shrink: 0; }
+    .spec-text { font-size: .88rem; color: var(--text-hi); font-weight: 500; }
+    .spec-val  { margin-left: auto; font-family: var(--font-mono); font-size: .72rem; color: var(--cyan); }
+
+    /* Spectroscopy chart */
+    #spec-chart { width: 100%; max-width: 520px; }
+    #spec-chart svg { border-radius: var(--radius-lg); overflow: hidden; }
+
+    /* ─── CONTACT ───────────────────────────────────────────────────────── */
+    #contacto { background: var(--bg-panel); }
+    .contact-grid {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 2.5rem;
+      margin-top: 3rem;
+    }
+    @media (max-width: 820px) { .contact-grid { grid-template-columns: 1fr; } }
+
+    /* Form */
+    .form-field { margin-bottom: 1.1rem; }
+    .form-label {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: .68rem;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+      color: var(--text-mid);
+      margin-bottom: .4rem;
+    }
+    .form-control {
+      width: 100%;
+      background: rgba(0,229,255,.03);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: .7rem 1rem;
+      font-family: var(--font-body);
+      font-size: .95rem;
+      color: var(--text-hi);
+      outline: none;
+      transition: border-color .25s, box-shadow .25s;
+    }
+    .form-control:focus { border-color: var(--cyan); box-shadow: 0 0 14px rgba(0,229,255,.14); }
+    .form-control::placeholder { color: var(--text-lo); }
+    textarea.form-control { resize: vertical; min-height: 110px; }
+    select.form-control { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%2300e5ff' opacity='.5'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 1rem center; background-size: 10px; }
+    select.form-control option { background: var(--bg-panel); }
+
+    .form-submit {
+      width: 100%;
+      padding: .85rem;
+      background: linear-gradient(135deg, var(--cyan) 0%, #0099bb 100%);
+      border: none;
+      border-radius: var(--radius-md);
+      font-family: var(--font-mono);
+      font-size: .75rem;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      color: #000;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform .2s, box-shadow .2s;
+      display: flex; align-items: center; justify-content: center; gap: .6rem;
+    }
+    .form-submit:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(0,229,255,.35); }
+
+    /* Contact info */
+    .contact-info-list { display: flex; flex-direction: column; gap: 1.4rem; margin-top: 1.5rem; }
+    .contact-info-item {
+      display: flex; align-items: flex-start; gap: 1rem;
+      padding: 1rem;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      backdrop-filter: var(--glass-blur);
+    }
+    .ci-icon {
+      width: 40px; height: 40px;
+      border-radius: 10px;
+      background: var(--cyan-dim);
+      display: flex; align-items: center; justify-content: center;
+      color: var(--cyan);
+      font-size: 1rem;
+      flex-shrink: 0;
+    }
+    .ci-label { font-family: var(--font-mono); font-size: .62rem; letter-spacing: .12em; text-transform: uppercase; color: var(--text-lo); margin-bottom: .2rem; }
+    .ci-val   { font-size: .92rem; color: var(--text-hi); font-weight: 500; }
+
+    .access-btns { display: flex; flex-direction: column; gap: .7rem; margin-top: 1.8rem; }
+    .access-btn {
+      display: flex; align-items: center; gap: .8rem;
+      padding: .85rem 1.2rem;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-hi);
+      text-decoration: none;
+      font-weight: 500;
+      font-size: .9rem;
+      cursor: pointer;
+      transition: border-color .25s, background .25s, transform .2s;
+    }
+    .access-btn i { font-size: .9rem; }
+    .access-btn:hover { border-color: var(--cyan); background: var(--cyan-dim); color: var(--cyan); transform: translateX(4px); }
+    .access-btn span.arrow { margin-left: auto; opacity: .4; }
+    .access-btn:hover span.arrow { opacity: 1; }
+
+    /* ─── FORM SUCCESS ──────────────────────────────────────────────────── */
+    .form-success {
+      display: none;
+      text-align: center;
+      padding: 2.5rem 1rem;
+    }
+    .form-success i { font-size: 2.5rem; color: var(--green); margin-bottom: .8rem; }
+    .form-success p { font-size: .95rem; color: var(--text-mid); }
+
+    /* ─── FOOTER ────────────────────────────────────────────────────────── */
+    footer {
+      padding: 2.5rem 2rem;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    .footer-logo {
+      font-family: var(--font-head);
+      font-size: .82rem;
+      font-weight: 800;
+      letter-spacing: .12em;
+      color: var(--cyan);
+      opacity: .6;
+    }
+    .footer-note {
+      font-family: var(--font-mono);
+      font-size: .65rem;
+      letter-spacing: .1em;
+      color: var(--text-lo);
+    }
+
+    /* ─── FADE-IN ANIMATION ─────────────────────────────────────────────── */
+    .gsap-fade { opacity: 0; transform: translateY(30px); }
+
+    /* ─── TOAST ─────────────────────────────────────────────────────────── */
+    .toast {
+      position: fixed;
+      bottom: 2rem; right: 2rem;
+      z-index: 9999;
+      background: var(--bg-card);
+      border: 1px solid var(--green);
+      border-radius: var(--radius-md);
+      padding: .9rem 1.4rem;
+      font-family: var(--font-mono);
+      font-size: .75rem;
+      letter-spacing: .08em;
+      color: var(--green);
+      box-shadow: 0 8px 28px rgba(0,0,0,.5), 0 0 18px rgba(0,255,136,.15);
+      display: flex; align-items: center; gap: .6rem;
+      transform: translateX(120%);
+      transition: transform .35s cubic-bezier(.19,1,.22,1);
+      pointer-events: none;
+    }
+    .toast.show { transform: translateX(0); }
+
+    /* ─── RESPONSIVE ────────────────────────────────────────────────────── */
+    @media (max-width: 640px) {
+      .nav-links, .nav-cta { display: none; }
+      .nav-mobile-toggle { display: block; }
+      .hero-stats { gap: 1.4rem; }
+      .stat-divider { display: none; }
+      .section { padding: 5rem 1.2rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ─── NAV ──────────────────────────────────────────────────────────── -->
+  <nav id="navbar">
+    <a href="#hero" class="nav-logo">CSAI<span> · LAB</span></a>
+    <ul class="nav-links">
+      <li><a href="#capacidades">Capacidades</a></li>
+      <li><a href="#panel">Proyectos</a></li>
+      <li><a href="#specs">Tecnología</a></li>
+      <li><a href="#contacto">Contacto</a></li>
+    </ul>
+    <button class="nav-cta" onclick="document.getElementById('contacto').scrollIntoView({behavior:'smooth'})">Acceso Clientes</button>
+    <button class="nav-mobile-toggle" onclick="toggleMobileMenu()"><i class="fas fa-bars"></i></button>
+  </nav>
+
+  <!-- ─── HERO ──────────────────────────────────────────────────────────── -->
+  <section id="hero" class="section">
+    <canvas id="molecular-canvas"></canvas>
+    <div class="container">
+      <div class="hero-content">
+        <div class="hero-eyebrow" id="hero-eyebrow">ISO 17025 · ACREDITADO · NORMA EN ISO</div>
+        <h1 class="hero-title" id="hero-title">
+          CENTRO DE<br/>
+          <span class="accent">SOLUCIONES ANALÍTICAS</span>
+          INTEGRALES
+        </h1>
+        <p class="hero-desc" id="hero-desc">
+          Análisis multidisciplinar de alto rendimiento. Cromatografía, espectroscopía,
+          ensayos físico-químicos y control microbiológico en un único laboratorio de
+          referencia certificado.
+        </p>
+        <div class="hero-actions" id="hero-actions">
+          <a href="#panel" class="btn-primary"><i class="fas fa-flask"></i> Gestionar Proyectos</a>
+          <a href="#capacidades" class="btn-secondary"><i class="fas fa-microscope"></i> Ver Capacidades</a>
+        </div>
+        <div class="hero-stats" id="hero-stats">
+          <div class="stat-item">
+            <span class="stat-val" data-target="340">0</span>
+            <span class="stat-label">Métodos Validados</span>
+          </div>
+          <div class="stat-divider"></div>
+          <div class="stat-item">
+            <span class="stat-val" data-target="98">0</span><span class="stat-val neon-text-green" style="font-size:1.2rem">%</span>
+            <span class="stat-label">Precisión Analítica</span>
+          </div>
+          <div class="stat-divider"></div>
+          <div class="stat-item">
+            <span class="stat-val" data-target="24">0</span><span class="stat-val neon-text-orange" style="font-size:1.2rem">h</span>
+            <span class="stat-label">Tiempo de Respuesta</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="scroll-hint">SCROLL</div>
+  </section>
+
+  <!-- ─── CAPABILITIES ─────────────────────────────────────────────────── -->
+  <section id="capacidades" class="section">
+    <div class="container">
+      <div class="gsap-fade">
+        <div class="section-tag">// áreas de análisis</div>
+        <h2 class="section-title">Nuestras <span class="neon-text-cyan">Capacidades</span></h2>
+        <p class="section-subtitle">Un ecosistema analítico completo para la industria farmacéutica, alimentaria, medioambiental e industrial.</p>
+      </div>
+      <div class="capabilities-grid gsap-fade">
+
+        <!-- Chromatography -->
+        <div class="cap-card" data-color="cyan">
+          <div class="cap-icon-wrap"><i class="fas fa-chart-area"></i></div>
+          <div class="cap-title">Cromatografía Avanzada</div>
+          <p class="cap-desc">HPLC, GC-MS, UHPLC e IC para separación e identificación de compuestos a nivel de trazas (ppb/ppt).</p>
+          <div class="cap-viz">
+            <div class="chroma-bars" id="chroma-bars">
+              <div class="chroma-bar" style="height:22%"></div>
+              <div class="chroma-bar" style="height:65%"></div>
+              <div class="chroma-bar" style="height:38%"></div>
+              <div class="chroma-bar" style="height:90%"></div>
+              <div class="chroma-bar" style="height:55%"></div>
+              <div class="chroma-bar" style="height:20%"></div>
+              <div class="chroma-bar" style="height:72%"></div>
+              <div class="chroma-bar" style="height:45%"></div>
+              <div class="chroma-bar" style="height:30%"></div>
+              <div class="chroma-bar" style="height:60%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Spectroscopy -->
+        <div class="cap-card" data-color="green">
+          <div class="cap-icon-wrap" style="background:var(--green);"><i class="fas fa-wave-square"></i></div>
+          <div class="cap-title">Espectroscopía</div>
+          <p class="cap-desc">UV-Vis, FTIR, AA, ICP-MS y fluorescencia para caracterización elemental y molecular de matrices complejas.</p>
+          <div class="cap-viz">
+            <svg id="spec-mini-svg" width="100%" height="70" viewBox="0 0 300 70" preserveAspectRatio="none"></svg>
+          </div>
+        </div>
+
+        <!-- Physico-chemical -->
+        <div class="cap-card" data-color="orange">
+          <div class="cap-icon-wrap" style="background:var(--orange);"><i class="fas fa-vials"></i></div>
+          <div class="cap-title">Ensayos Físico-Químicos</div>
+          <p class="cap-desc">pH, osmolalidad, densidad, viscosidad, punto de fusión/ebullición, TOC y análisis granulométrico avanzado.</p>
+          <div class="cap-viz">
+            <div class="phys-wrap">
+              <svg class="flask-svg" viewBox="0 0 38 52" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M14 2h10M12 14L6 42a4 4 0 003.8 5h18.4A4 4 0 0032 42L26 14" stroke="#ff7c2a" stroke-width="2.2" stroke-linecap="round"/>
+                <path d="M10 32 Q19 26 28 32" stroke="#ff7c2a" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+                <ellipse cx="19" cy="38" rx="7" ry="3" fill="rgba(255,124,42,.3)" stroke="#ff7c2a" stroke-width="1"/>
+              </svg>
+              <svg class="flask-svg" viewBox="0 0 38 52" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect x="12" y="2" width="14" height="6" rx="2" stroke="#ff7c2a" stroke-width="2"/>
+                <path d="M15 8v12L5 40a4 4 0 003.5 6h21A4 4 0 0033 40L23 20V8" stroke="#ff7c2a" stroke-width="2" stroke-linecap="round"/>
+                <path d="M9 36h20" stroke="rgba(255,124,42,.5)" stroke-width="1.5"/>
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- Microbiology -->
+        <div class="cap-card" data-color="purple">
+          <div class="cap-icon-wrap" style="background:var(--purple);"><i class="fas fa-bacterium"></i></div>
+          <div class="cap-title">Control Microbiológico</div>
+          <p class="cap-desc">Recuento de mesófilos, hongos y levaduras. Patógenos específicos (Salmonella, Listeria, E.coli O157), estabilidad y endotoxinas.</p>
+          <div class="cap-viz">
+            <div class="petri-wrap">
+              <div class="petri-plate" id="petri">
+                <div class="colony" style="width:14px;height:14px;top:12px;left:16px;"></div>
+                <div class="colony" style="width:9px;height:9px;top:28px;left:10px;"></div>
+                <div class="colony" style="width:11px;height:11px;top:18px;left:36px;"></div>
+                <div class="colony" style="width:7px;height:7px;top:40px;left:28px;"></div>
+                <div class="colony" style="width:12px;height:12px;top:34px;left:18px;"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <div class="divider-line"></div>
+
+  <!-- ─── PROJECT MANAGEMENT PANEL ─────────────────────────────────────── -->
+  <section id="panel" class="section">
+    <div class="container">
+      <div class="gsap-fade">
+        <div class="section-tag">// gestión de laboratorio</div>
+        <h2 class="section-title">Panel de <span class="neon-text-cyan">Proyectos</span></h2>
+        <p class="section-subtitle">Busca métodos analíticos y haz seguimiento en tiempo real de tus muestras registradas.</p>
+      </div>
+
+      <div class="panel-grid">
+
+        <!-- Method Search -->
+        <div class="glass-box gsap-fade">
+          <div class="box-title"><i class="fas fa-search"></i> Buscador de Métodos Analíticos</div>
+          <div class="search-wrap">
+            <input class="search-input" id="method-input" type="text" placeholder="Ej: HPLC, plaguicidas, metales…" />
+            <button class="search-btn" onclick="searchMethods()"><i class="fas fa-search"></i></button>
+          </div>
+          <div class="method-results" id="method-results">
+            <div class="no-results">Escribe un término para buscar métodos disponibles.</div>
+          </div>
+        </div>
+
+        <!-- Sample Tracker -->
+        <div class="glass-box gsap-fade">
+          <div class="box-title"><i class="fas fa-flask"></i> Seguimiento de Muestras</div>
+          <div class="sample-list" id="sample-list">
+            <!-- JS injected -->
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <div class="divider-line"></div>
+
+  <!-- ─── SPECS / TECHNOLOGY ───────────────────────────────────────────── -->
+  <section id="specs" class="section">
+    <div class="container">
+      <div class="specs-inner">
+        <div class="gsap-fade">
+          <div class="section-tag">// equipación técnica</div>
+          <h2 class="section-title">Tecnología de <span class="neon-text-green">Precisión</span></h2>
+          <p class="section-subtitle">Equipos de última generación con trazabilidad metrológica al SI y calibración continua.</p>
+          <div class="spec-list">
+            <div class="spec-row">
+              <div class="spec-icon"><i class="fas fa-atom"></i></div>
+              <span class="spec-text">ICP-MS de alta resolución</span>
+              <span class="spec-val">LOD 0.01 ppb</span>
+            </div>
+            <div class="spec-row">
+              <div class="spec-icon"><i class="fas fa-chart-line"></i></div>
+              <span class="spec-text">UHPLC-DAD-MS/MS</span>
+              <span class="spec-val">1200 bar</span>
+            </div>
+            <div class="spec-row">
+              <div class="spec-icon"><i class="fas fa-wind"></i></div>
+              <span class="spec-text">GC-MS/MS Triple Quad</span>
+              <span class="spec-val">800 amu</span>
+            </div>
+            <div class="spec-row">
+              <div class="spec-icon"><i class="fas fa-radiation"></i></div>
+              <span class="spec-text">FTIR-ATR de reflexión total</span>
+              <span class="spec-val">400–4000 cm⁻¹</span>
+            </div>
+            <div class="spec-row">
+              <div class="spec-icon"><i class="fas fa-dna"></i></div>
+              <span class="spec-text">PCR en tiempo real (qPCR)</span>
+              <span class="spec-val">1 copia/μL</span>
+            </div>
+          </div>
+        </div>
+        <div class="gsap-fade" id="spec-chart"></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider-line"></div>
+
+  <!-- ─── CONTACT ───────────────────────────────────────────────────────── -->
+  <section id="contacto" class="section">
+    <div class="container">
+      <div class="gsap-fade">
+        <div class="section-tag">// acceso clientes & contacto</div>
+        <h2 class="section-title">Solicitar <span class="neon-text-orange">Análisis</span></h2>
+        <p class="section-subtitle">Rellena el formulario o utiliza tu acceso de cliente registrado para enviar muestras y consultar informes.</p>
+      </div>
+
+      <div class="contact-grid">
+
+        <!-- Form -->
+        <div class="glass-box gsap-fade">
+          <div id="contact-form-wrap">
+            <div class="form-field">
+              <label class="form-label">Nombre / Empresa</label>
+              <input class="form-control" type="text" placeholder="Laboratorio Acme S.A." />
+            </div>
+            <div class="form-field">
+              <label class="form-label">Correo Electrónico</label>
+              <input class="form-control" type="email" placeholder="contacto@empresa.com" />
+            </div>
+            <div class="form-field">
+              <label class="form-label">Tipo de Análisis</label>
+              <select class="form-control" id="analysis-select">
+                <option value="">— Seleccionar área —</option>
+                <option>Cromatografía (HPLC / GC)</option>
+                <option>Espectroscopía (ICP-MS / FTIR)</option>
+                <option>Ensayos Físico-Químicos</option>
+                <option>Control Microbiológico</option>
+                <option>Estudio de Estabilidad</option>
+                <option>Auditoría y Validación</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label class="form-label">Descripción de la Muestra</label>
+              <textarea class="form-control" placeholder="Describe brevemente la matriz, número de muestras y urgencia…"></textarea>
+            </div>
+            <button class="form-submit" onclick="submitForm()"><i class="fas fa-paper-plane"></i> Enviar Solicitud</button>
+          </div>
+          <div class="form-success" id="form-success">
+            <i class="fas fa-check-circle"></i>
+            <h3 style="font-family:var(--font-head);font-size:1rem;color:var(--green);margin-bottom:.4rem;">¡Solicitud Enviada!</h3>
+            <p>Nuestro equipo técnico revisará tu muestra y se pondrá en contacto en menos de 24 h.</p>
+          </div>
+        </div>
+
+        <!-- Info + Access -->
+        <div class="gsap-fade">
+          <div class="contact-info-list">
+            <div class="contact-info-item">
+              <div class="ci-icon"><i class="fas fa-map-marker-alt"></i></div>
+              <div>
+                <div class="ci-label">Ubicación</div>
+                <div class="ci-val">Parque Tecnológico · Edificio I+D, Planta 2</div>
+              </div>
+            </div>
+            <div class="contact-info-item">
+              <div class="ci-icon"><i class="fas fa-phone"></i></div>
+              <div>
+                <div class="ci-label">Teléfono</div>
+                <div class="ci-val">+34 900 123 456</div>
+              </div>
+            </div>
+            <div class="contact-info-item">
+              <div class="ci-icon"><i class="fas fa-envelope"></i></div>
+              <div>
+                <div class="ci-label">E-mail técnico</div>
+                <div class="ci-val">analitica@csai-lab.com</div>
+              </div>
+            </div>
+            <div class="contact-info-item">
+              <div class="ci-icon"><i class="fas fa-clock"></i></div>
+              <div>
+                <div class="ci-label">Horario laboratorio</div>
+                <div class="ci-val">Lun–Vie 07:00–21:00 · Urgencias 24/7</div>
+              </div>
+            </div>
+          </div>
+          <div class="access-btns">
+            <a class="access-btn" href="#" onclick="showToast('Redirigiendo al Portal Cliente…');return false;">
+              <i class="fas fa-user-circle neon-text-cyan"></i> Portal de Clientes
+              <span class="arrow"><i class="fas fa-arrow-right"></i></span>
+            </a>
+            <a class="access-btn" href="#" onclick="showToast('Descargando plantilla de envío…');return false;">
+              <i class="fas fa-file-download neon-text-green"></i> Plantilla de Envío de Muestras
+              <span class="arrow"><i class="fas fa-arrow-right"></i></span>
+            </a>
+            <a class="access-btn" href="#" onclick="showToast('Accediendo a informes…');return false;">
+              <i class="fas fa-file-chart-line neon-text-orange"></i> Consultar Informes Analíticos
+              <span class="arrow"><i class="fas fa-arrow-right"></i></span>
+            </a>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── FOOTER ─────────────────────────────────────────────────────────── -->
+  <footer>
+    <div class="footer-logo">CSAI · LAB</div>
+    <div class="footer-note">© 2025 Centro de Soluciones Analíticas Integrales · ISO/IEC 17025:2017</div>
+    <div class="footer-note">Diseño experimental · v1.0</div>
+  </footer>
+
+  <!-- ─── TOAST ──────────────────────────────────────────────────────────── -->
+  <div class="toast" id="toast"><i class="fas fa-check-circle"></i><span id="toast-msg"></span></div>
+
+  <!-- ═══════════════════════════════════════════════════════════════════════
+       JAVASCRIPT
+  ═══════════════════════════════════════════════════════════════════════ -->
+  <script>
+    /* ── GSAP REGISTER ── */
+    gsap.registerPlugin(ScrollTrigger);
+
+    /* ══════════════════════════════════════════════════════════════════
+       1. MOLECULAR CANVAS BACKGROUND
+    ══════════════════════════════════════════════════════════════════ */
+    (function () {
+      const canvas = document.getElementById('molecular-canvas');
+      const ctx    = canvas.getContext('2d');
+      let W, H, nodes, animId;
+
+      function resize() {
+        W = canvas.width  = canvas.offsetWidth;
+        H = canvas.height = canvas.offsetHeight;
+        init();
+      }
+
+      function init() {
+        nodes = Array.from({ length: 62 }, () => ({
+          x:  Math.random() * W,
+          y:  Math.random() * H,
+          vx: (Math.random() - .5) * .35,
+          vy: (Math.random() - .5) * .35,
+          r:  Math.random() * 2.5 + 1.2,
+          color: Math.random() > .5 ? '#00e5ff' : (Math.random() > .5 ? '#00ff88' : '#ff7c2a')
+        }));
+      }
+
+      function draw() {
+        ctx.clearRect(0, 0, W, H);
+        const D = 130;
+
+        for (let i = 0; i < nodes.length; i++) {
+          const a = nodes[i];
+          for (let j = i + 1; j < nodes.length; j++) {
+            const b = nodes[j];
+            const dx = a.x - b.x, dy = a.y - b.y;
+            const dist = Math.sqrt(dx*dx + dy*dy);
+            if (dist < D) {
+              ctx.beginPath();
+              ctx.moveTo(a.x, a.y);
+              ctx.lineTo(b.x, b.y);
+              ctx.strokeStyle = `rgba(0,229,255,${(1 - dist/D) * 0.18})`;
+              ctx.lineWidth = .7;
+              ctx.stroke();
+            }
+          }
+        }
+
+        nodes.forEach(n => {
+          ctx.beginPath();
+          ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
+          ctx.fillStyle = n.color;
+          ctx.shadowColor = n.color;
+          ctx.shadowBlur  = 8;
+          ctx.fill();
+          ctx.shadowBlur  = 0;
+          n.x += n.vx;
+          n.y += n.vy;
+          if (n.x < 0 || n.x > W) n.vx *= -1;
+          if (n.y < 0 || n.y > H) n.vy *= -1;
+        });
+
+        animId = requestAnimationFrame(draw);
+      }
+
+      window.addEventListener('resize', () => { cancelAnimationFrame(animId); resize(); draw(); });
+      resize();
+      draw();
+    })();
+
+    /* ══════════════════════════════════════════════════════════════════
+       2. HERO ANIMATIONS (GSAP)
+    ══════════════════════════════════════════════════════════════════ */
+    const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
+    tl.from('#hero-eyebrow', { duration: .7, y: 20, opacity: 0, delay: .3 })
+      .from('#hero-title',   { duration: .9, y: 40, opacity: 0 }, '-=.4')
+      .from('#hero-desc',    { duration: .7, y: 20, opacity: 0 }, '-=.5')
+      .from('#hero-actions', { duration: .6, y: 20, opacity: 0 }, '-=.4')
+      .from('#hero-stats',   { duration: .6, y: 20, opacity: 0 }, '-=.3');
+
+    /* Counter animation */
+    document.querySelectorAll('[data-target]').forEach(el => {
+      gsap.from({ val: 0 }, {
+        val: parseInt(el.dataset.target),
+        duration: 2.2,
+        delay: 1.4,
+        ease: 'power2.out',
+        onUpdate() { el.textContent = Math.floor(this.targets()[0].val); }
+      });
+    });
+
+    /* ══════════════════════════════════════════════════════════════════
+       3. SCROLL-TRIGGERED REVEALS
+    ══════════════════════════════════════════════════════════════════ */
+    gsap.utils.toArray('.gsap-fade').forEach(el => {
+      gsap.to(el, {
+        scrollTrigger: { trigger: el, start: 'top 85%', toggleActions: 'play none none none' },
+        opacity: 1, y: 0, duration: .75, ease: 'power3.out'
+      });
+    });
+
+    /* ══════════════════════════════════════════════════════════════════
+       4. SPECTROSCOPY MINI SVG (D3)
+    ══════════════════════════════════════════════════════════════════ */
+    (function () {
+      const peaks = [
+        { x: 20, h: 10 }, { x: 55, h: 52 }, { x: 90, h: 22 },
+        { x: 135, h: 65 }, { x: 165, h: 30 }, { x: 200, h: 55 },
+        { x: 230, h: 18 }, { x: 260, h: 45 }, { x: 285, h: 12 }
+      ];
+      const W = 300, H = 70, pad = 6;
+      const svg = d3.select('#spec-mini-svg');
+      svg.style('background', 'rgba(0,255,136,0.03)').style('border-radius','10px');
+
+      // baseline
+      svg.append('line').attr('x1',0).attr('y1',H-pad).attr('x2',W).attr('y2',H-pad)
+         .attr('stroke','rgba(0,255,136,.2)').attr('stroke-width',1);
+
+      // peaks
+      peaks.forEach(p => {
+        const grId = `sg-${p.x}`;
+        const defs = svg.append('defs');
+        const gr = defs.append('linearGradient').attr('id', grId)
+                       .attr('x1','0').attr('y1','0').attr('x2','0').attr('y2','1');
+        gr.append('stop').attr('offset','0%').attr('stop-color','#00ff88').attr('stop-opacity','.9');
+        gr.append('stop').attr('offset','100%').attr('stop-color','#00ff88').attr('stop-opacity','0');
+
+        const bw = 10;
+        svg.append('rect')
+           .attr('x', p.x - bw/2).attr('y', H - pad - p.h)
+           .attr('width', bw).attr('height', p.h)
+           .attr('rx', 2)
+           .attr('fill', `url(#${grId})`)
+           .attr('opacity', 0)
+           .transition().delay(300).duration(700).attr('opacity', 1);
+      });
+    })();
+
+    /* ══════════════════════════════════════════════════════════════════
+       5. D3 SPECTROSCOPY CHART (full section)
+    ══════════════════════════════════════════════════════════════════ */
+    (function () {
+      const container = document.getElementById('spec-chart');
+      const margin = { top: 20, right: 20, bottom: 40, left: 50 };
+      const W = Math.min(container.offsetWidth || 500, 520) - margin.left - margin.right;
+      const H = 300 - margin.top - margin.bottom;
+
+      const data = [];
+      for (let nm = 200; nm <= 800; nm += 2) {
+        const v =
+          0.06 * Math.exp(-Math.pow(nm - 254, 2) / 80)  +
+          0.18 * Math.exp(-Math.pow(nm - 315, 2) / 120) +
+          0.45 * Math.exp(-Math.pow(nm - 420, 2) / 250) +
+          0.22 * Math.exp(-Math.pow(nm - 525, 2) / 300) +
+          0.55 * Math.exp(-Math.pow(nm - 610, 2) / 180) +
+          0.12 * Math.exp(-Math.pow(nm - 730, 2) / 200) +
+          (Math.random() - .5) * .015;
+        data.push({ nm, v: Math.max(0, v) });
+      }
+
+      const svg = d3.select('#spec-chart')
+        .append('svg')
+        .attr('width',  W + margin.left + margin.right)
+        .attr('height', H + margin.top + margin.bottom)
+        .style('background', 'rgba(0,20,40,.55)')
+        .style('border', '1px solid rgba(0,229,255,.1)')
+        .style('border-radius', '18px')
+        .append('g').attr('transform', `translate(${margin.left},${margin.top})`);
+
+      const x = d3.scaleLinear().domain([200, 800]).range([0, W]);
+      const y = d3.scaleLinear().domain([0, .65]).range([H, 0]);
+
+      // Axes
+      const axStyle = sel => sel.selectAll('text').style('fill','#3a5a7a').style('font-family','JetBrains Mono').style('font-size','10px');
+      svg.append('g').attr('transform', `translate(0,${H})`)
+         .call(d3.axisBottom(x).ticks(6).tickFormat(d => d+'nm'))
+         .call(sel => { sel.selectAll('.domain,.tick line').attr('stroke','rgba(0,229,255,.1)'); axStyle(sel); });
+      svg.append('g').call(d3.axisLeft(y).ticks(5))
+         .call(sel => { sel.selectAll('.domain,.tick line').attr('stroke','rgba(0,229,255,.1)'); axStyle(sel); });
+
+      // Axis labels
+      svg.append('text').attr('x', W/2).attr('y', H+36).attr('text-anchor','middle')
+         .style('fill','#3a5a7a').style('font-size','10px').style('font-family','JetBrains Mono').text('Longitud de Onda (nm)');
+      svg.append('text').attr('transform','rotate(-90)').attr('y',-38).attr('x',-H/2).attr('text-anchor','middle')
+         .style('fill','#3a5a7a').style('font-size','10px').style('font-family','JetBrains Mono').text('Absorbancia (UA)');
+
+      // Gradient fill
+      const defs = svg.append('defs');
+      const grad = defs.append('linearGradient').attr('id','spec-grad').attr('x1','0').attr('y1','0').attr('x2','0').attr('y2','1');
+      grad.append('stop').attr('offset','0%').attr('stop-color','#00e5ff').attr('stop-opacity','.35');
+      grad.append('stop').attr('offset','100%').attr('stop-color','#00e5ff').attr('stop-opacity','.01');
+
+      const area = d3.area().x(d=>x(d.nm)).y0(H).y1(d=>y(d.v)).curve(d3.curveBasis);
+      const line = d3.line().x(d=>x(d.nm)).y(d=>y(d.v)).curve(d3.curveBasis);
+
+      svg.append('path').datum(data).attr('fill','url(#spec-grad)').attr('d', area);
+      svg.append('path').datum(data).attr('fill','none').attr('stroke','#00e5ff').attr('stroke-width',1.6)
+         .attr('d', line)
+         .attr('stroke-dasharray', function() { return this.getTotalLength(); })
+         .attr('stroke-dashoffset', function() { return this.getTotalLength(); })
+         .transition().duration(2200).ease(d3.easeQuadInOut).attr('stroke-dashoffset', 0);
+
+      // Peak labels
+      [{ nm:420, label:'λ₁'}, { nm:610, label:'λ₂'}, { nm:315, label:'λ₃'}].forEach(p => {
+        const dx = p.nm, dy = data.find(d=>d.nm===dx)?.v ?? 0;
+        svg.append('line').attr('x1',x(dx)).attr('y1',y(dy)).attr('x2',x(dx)).attr('y2',H)
+           .attr('stroke','rgba(0,229,255,.2)').attr('stroke-dasharray','3,3');
+        svg.append('text').attr('x',x(dx)+4).attr('y',y(dy)-6)
+           .style('fill','rgba(0,229,255,.75)').style('font-size','10px').style('font-family','JetBrains Mono').text(p.label);
+      });
+    })();
+
+    /* ══════════════════════════════════════════════════════════════════
+       6. METHOD SEARCH
+    ══════════════════════════════════════════════════════════════════ */
+    const METHODS = [
+      { name: 'HPLC-DAD — Polifenoles en alimentos',    tag: 'Alimentos',    norm: 'ISO 14502' },
+      { name: 'GC-MS — Plaguicidas organoclorados',      tag: 'Ambiental',    norm: 'EPA 8081' },
+      { name: 'ICP-MS — Metales pesados en agua',        tag: 'Agua',         norm: 'ISO 17294' },
+      { name: 'FTIR-ATR — Identificación de polímeros',  tag: 'Materiales',   norm: 'ASTM E1252' },
+      { name: 'UHPLC-MS — Principios activos fármacos',  tag: 'Farmacia',     norm: 'USP <621>' },
+      { name: 'IC — Aniones/Cationes en proceso',        tag: 'Industrial',   norm: 'ISO 10304' },
+      { name: 'GC-FID — Disolventes residuales',         tag: 'Farmacia',     norm: 'ICH Q3C' },
+      { name: 'AA-llama — Minerales en alimentos',       tag: 'Alimentos',    norm: 'AOAC 975' },
+      { name: 'Recuento total mesófilos (PCA)',           tag: 'Micro',        norm: 'ISO 4833' },
+      { name: 'PCR tiempo real — Salmonella spp.',       tag: 'Micro',        norm: 'ISO 6579' },
+      { name: 'UV-Vis — Contenido en proteínas (BCA)',   tag: 'Bioquímica',   norm: 'Pierce BCA' },
+      { name: 'DSC — Punto de fusión / polimorfismo',    tag: 'Materiales',   norm: 'ASTM E794' },
+      { name: 'pH / conductividad / osmolalidad',        tag: 'Físico-Quím.',  norm: 'ISO 787' },
+      { name: 'TOC — Carbono orgánico total en agua',    tag: 'Agua',         norm: 'ISO 8245' },
+      { name: 'Endotoxinas bacterianas (LAL)',            tag: 'Farmacia',     norm: 'USP <85>' },
+    ];
+
+    function searchMethods() {
+      const q   = document.getElementById('method-input').value.trim().toLowerCase();
+      const res = document.getElementById('method-results');
+      if (!q) { res.innerHTML = '<div class="no-results">Escribe un término para buscar métodos disponibles.</div>'; return; }
+      const hits = METHODS.filter(m =>
+        m.name.toLowerCase().includes(q) || m.tag.toLowerCase().includes(q) || m.norm.toLowerCase().includes(q)
+      );
+      if (!hits.length) { res.innerHTML = '<div class="no-results">Sin resultados para "' + q + '".</div>'; return; }
+      res.innerHTML = hits.map(m => `
+        <div class="method-item">
+          <div class="method-dot"></div>
+          <span>${m.name}</span>
+          <span class="method-tag">${m.tag}</span>
+        </div>`).join('');
+    }
+
+    document.getElementById('method-input').addEventListener('keydown', e => { if (e.key === 'Enter') searchMethods(); });
+
+    /* ══════════════════════════════════════════════════════════════════
+       7. SAMPLE TRACKER
+    ══════════════════════════════════════════════════════════════════ */
+    const STATUSES   = ['pending', 'progress', 'done'];
+    const STATUS_LBL = { pending: 'Pendiente', progress: 'En Análisis', done: 'Completado' };
+
+    const SAMPLES = [
+      { id: 'MUE-2025-0441', name: 'Muestra de agua residual A1',    status: 'progress' },
+      { id: 'MUE-2025-0442', name: 'Extracto vegetal — lote 12C',    status: 'pending'  },
+      { id: 'MUE-2025-0443', name: 'API farmacéutico — batch 77',    status: 'done'     },
+      { id: 'MUE-2025-0444', name: 'Polímero reciclado PET-R',       status: 'pending'  },
+      { id: 'MUE-2025-0445', name: 'Control microbiológico cárnico', status: 'progress' },
+    ];
+
+    function renderSamples() {
+      document.getElementById('sample-list').innerHTML = SAMPLES.map((s, i) => `
+        <div class="sample-item">
+          <span class="sample-id">${s.id}</span>
+          <span class="sample-name">${s.name}</span>
+          <span class="status-badge status-${s.status}" onclick="cycleStatus(${i})" title="Pulsa para cambiar estado">
+            ${STATUS_LBL[s.status]}
+          </span>
+        </div>`).join('');
+    }
+
+    function cycleStatus(i) {
+      const idx = STATUSES.indexOf(SAMPLES[i].status);
+      SAMPLES[i].status = STATUSES[(idx + 1) % STATUSES.length];
+      renderSamples();
+      const msgs = { pending:'Muestra marcada como Pendiente', progress:'Muestra en análisis', done:'¡Análisis completado!' };
+      showToast(msgs[SAMPLES[i].status]);
+    }
+
+    renderSamples();
+
+    /* ══════════════════════════════════════════════════════════════════
+       8. FORM SUBMIT
+    ══════════════════════════════════════════════════════════════════ */
+    function submitForm() {
+      const wrap    = document.getElementById('contact-form-wrap');
+      const success = document.getElementById('form-success');
+      gsap.to(wrap, { opacity: 0, y: -10, duration: .35, onComplete: () => {
+        wrap.style.display = 'none';
+        success.style.display = 'block';
+        gsap.from(success, { opacity: 0, y: 10, duration: .45 });
+      }});
+      showToast('Solicitud enviada correctamente.');
+    }
+
+    /* ══════════════════════════════════════════════════════════════════
+       9. TOAST
+    ══════════════════════════════════════════════════════════════════ */
+    let toastTimer;
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      t.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove('show'), 3200);
+    }
+
+    /* ══════════════════════════════════════════════════════════════════
+       10. MOBILE MENU (simple toggle)
+    ══════════════════════════════════════════════════════════════════ */
+    function toggleMobileMenu() {
+      const links = document.querySelector('.nav-links');
+      const cta   = document.querySelector('.nav-cta');
+      if (links.style.display === 'flex') {
+        links.style.display = '';
+        cta.style.display   = '';
+      } else {
+        links.style.display = 'flex';
+        links.style.flexDirection = 'column';
+        links.style.position = 'absolute';
+        links.style.top = '64px';
+        links.style.left = '0'; links.style.right = '0';
+        links.style.background = 'rgba(3,8,16,.97)';
+        links.style.padding = '1.2rem 2rem';
+        links.style.gap = '1.2rem';
+        links.style.borderBottom = '1px solid rgba(0,229,255,.12)';
+        cta.style.display = 'none';
+      }
+    }
+  </script>
+
+</body>
+</html>
